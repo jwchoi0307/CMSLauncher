@@ -1,86 +1,77 @@
 <div class="container">
     <div class="nav-settings">
-        <p>Paramètres</p>
+        <p>설정</p>
         <div class="nav-box">
-            <div id="account" class="nav-settings-btn active-settings-BTN">COMPTES</div>
-            <div id="java" class="nav-settings-btn">JAVA</div>
-            <div id="resolution" class="nav-settings-btn">RESOLUTION</div>
-            <div id="launcher" class="nav-settings-btn">LAUNCHER</div>
-            <div id="save" class="nav-settings-btn">ACCUEIL</div>
+            <div id="account" class="nav-settings-btn active-settings-BTN">계정</div>
+            <div id="java" class="nav-settings-btn">자바</div>
+            <div id="resolution" class="nav-settings-btn">해상도</div>
+            <div id="launcher" class="nav-settings-btn">런처</div>
+            <div id="save" class="nav-settings-btn">홈으로</div>
         </div>
     </div>
 
     <div id="account-tab" class="container-settings active-container-settings">
-        <div class="titre-tab">Comptes joueurs</div>
+        <div class="titre-tab">플레이어 계정</div>
 
         <div class="accounts-list content-scroll">
             <div class="account" id="add">
                 <div class="add-profile">
                     <div class="icon-account-add"></div>
                 </div>
-                <div class="add-text-profile">Ajouter un compte</div>
+                <div class="add-text-profile">계정 추가</div>
             </div>
         </div>
     </div>
 
     <div id="java-tab" class="container-settings content-scroll">
-        <div class="titre-tab">Paramètre de votre RAM</div>
+        <div class="titre-tab">메모리(RAM) 설정</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Définition de la RAM alloué à votre jeu, une quantité plus important augmenteras les performances de
-                votre jeu.<br>
-                A noter qu'il faut éviter de mettre une trop grande quantité sinon cela peut provoquer des pertes de
-                performances sur vos autres applications.<br><br>
-                <b>-RAM Maximale:</b> Indique la quantité totale de RAM allouée à votre jeu. Il est recommandé de ne pas
-                dépasser 50% de la quantité totale de RAM présente sur votre PC.<br><br>
-                <b>-RAM Minimale:</b> Indique la quantité minimale de RAM allouée au démarrage de votre jeu. Il est
-                recommandé de ne pas mettre plus de 4Go pour cette valeur.
+                게임에 쓸 메모리(RAM)를 정합니다. 큰 모드팩은 넉넉해야 원활하지만,<br>너무 많이 주면 다른 프로그램이 느려질 수 있습니다.<br><br>
+                <b>- 최대 RAM:</b> 게임에 할당할 최대 메모리입니다. PC 전체 메모리의 60%를 넘기지 않는 것을 권장합니다.<br><br>
+                <b>- 최소 RAM:</b> 게임 시작 시 할당할 메모리입니다. 4GB 이하를 권장합니다.
             </div>
             <div class="settings-elements content-evenly">
                 <div class="memory-slider" min="0.5" max="8" step="0.5">
                     <div class="slider-touch-left">
-                        <span value="0 Go"></span>
+                        <span value="0 GB"></span>
                     </div>
                     <div class="slider-touch-right">
-                        <span value="0 Go"></span>
+                        <span value="0 GB"></span>
                     </div>
                     <div class="slider-line">
                         <span></span>
                     </div>
                 </div>
                 <div class="ram-info-block">
-                    <b>Vous possédez un total de <span id="total-ram">0 Go</span> RAM.</b><br>
-                    <b>Vous possédez un total de <span id="free-ram">0 Go</span> RAM disponible.</b>
+                    <b>전체 RAM: <span id="total-ram">0 GB</span></b><br>
+                    <b>사용 가능한 RAM: <span id="free-ram">0 GB</span></b>
                 </div>
             </div>
         </div>
 
-        <div class="titre-tab">Emplacement de Java</div>
+        <div class="titre-tab">자바 위치</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Le launcher utilise une version embarquée de Java.<br>
-                Cette version est disponible dans le répertoire :<br><span class="java-path-txt"></span><br>
-                Toutefois, vous pouvez spécifier votre propre exécutable si votre jeu requiert une version de java plus
-                recente.
+                런처에 포함된 자바를 사용하며, 위치는 다음과 같습니다.<br><span class="java-path-txt"></span><br>
+                다른 버전이 필요할 때만 직접 지정하세요.
             </div>
             <div class="settings-elements content-evenly">
                 <input type="text" class="java-path-input-text" disabled>
                 <input type="file" class="java-path-input-file" accept="application/octet-stream" />
                 <div class="java-path-box">
-                    <div class="java-path-set java-path-btn">Changer</div>
-                    <div class="java-path-reset java-path-btn">Par defaut</div>
+                    <div class="java-path-set java-path-btn">변경</div>
+                    <div class="java-path-reset java-path-btn">기본값</div>
                 </div>
             </div>
         </div>
     </div>
 
     <div id="resolution-tab" class="container-settings">
-        <div class="titre-tab">Paramètres de resolution Minecraft</div>
+        <div class="titre-tab">마인크래프트 해상도</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Définissez une résolution personnalisée afin d'avoir un jeu adapté à votre écran.<br>
-                Par défaut le jeu démarre en 854 X 480,<br>vous pouvez modifier cette valeur pour un confort de jeu
-                optimal. La résolution idéale est de 1280 X 720.
+                게임 창의 크기를 정합니다. 기본값은 854 X 480이고,<br>1280 X 720을 권장합니다.
             </div>
             <div class="settings-elements content-center">
                 <div class="input-size-element">
@@ -88,68 +79,59 @@
                     <div class="size-cross"></div>
                     <input type="number" class="height-size input-resolution">
                 </div>
-                <div class="size-reset size-btn">Par defaut</div>
+                <div class="size-reset size-btn">기본값</div>
             </div>
         </div>
     </div>
 
     <div id="launcher-tab" class="container-settings content-scroll">
-        <div class="titre-tab">Paramètre de téléchargement</div>
+        <div class="titre-tab">다운로드 설정</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Ce paramètre détermine le nombre maximum de fichiers pouvant être téléchargés simultanément lors de la
-                mise à jour ou du téléchargement de ressources.<br><br>
-
-                Veuillez noter que la modification de ce paramètre peut affecter les performances de
-                téléchargement.<br>
-                Il est recommandé de ne pas dépasser les limites recommandées par défaut,<br>
-                sauf si vous rencontrez des problèmes spécifiques de connectivité.
+                파일을 한 번에 몇 개까지 받을지 정합니다.<br>값이 너무 크면 다운로드가 불안정해질 수 있으니, 문제가 없다면 기본값을 그대로 쓰세요.
             </div>
             <div class="settings-elements content-center">
                 <input type="number" class="max-files input-max-files">
-                <p>Fichiers</p>
-                <div class="max-files-reset max-files-btn">Par defaut</div>
+                <p>동시 다운로드 파일 수</p>
+                <div class="max-files-reset max-files-btn">기본값</div>
             </div>
         </div>
 
-        <div class="titre-tab">Thème clair et sombre</div>
+        <div class="titre-tab">밝은 테마 / 어두운 테마</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Choisissez entre le thème clair et le thème sombre pour personnaliser l'apparence du launcher.<br><br>
-
-                La modification du thème peut influencer la lisibilité et l'expérience visuelle.<br>
-                Sélectionnez celui qui vous convient le mieux en fonction de vos préférences.
+                설정 화면과 팝업의 밝기를 고릅니다. 홈 화면은 항상 어둡게 표시됩니다.
             </div>
             <div class="settings-elements content-center theme-box">
-                <div class="theme-btn theme-btn-clair">Clair</div>
-                <div class="theme-btn theme-btn-sombre">Sombre</div>
-                <div class="theme-btn theme-btn-auto">Automatique</div>
+                <div class="theme-btn theme-btn-clair">밝게</div>
+                <div class="theme-btn theme-btn-sombre">어둡게</div>
+                <div class="theme-btn theme-btn-auto">자동</div>
             </div>
         </div>
 
-        <div class="titre-tab">Comportement du launcher au démarrage</div>
+        <div class="titre-tab">게임 실행 시 런처 동작</div>
         <div class="settings-elements-box">
             <div class="setting-text">
-                Vous pouvez choisir si le launcher se ferme automatiquement ou reste ouvert lorsque vous lancez le jeu.
+                게임을 시작했을 때 런처를 어떻게 할지 고릅니다.
             </div>
 
             <div class="settings-elements content-evenly close-box">
-                <div class="close-launcher close-btn">Fermer le launcher après le démarrage du jeu</div>
-                <div class="close-none close-btn">Garder le launcher ouvert</div>
-                <div class="close-all close-btn">Fermer le jeu si le launcher est fermé</div>
+                <div class="close-launcher close-btn">게임이 켜지면 런처 숨기기</div>
+                <div class="close-none close-btn">런처 열어두기</div>
+                <div class="close-all close-btn">런처를 닫으면 게임도 종료</div>
             </div>
         </div>
 
-        <!-- <div class="titre-tab">Environnement INTEL</div>
-        <div class="settings-elements-box">
+        <div class="titre-tab discord-setting" hidden>디스코드 상태 표시</div>
+        <div class="settings-elements-box discord-setting" hidden>
             <div class="setting-text">
-                pour les jouer avec les proseceurs apple silicon 
+                디스코드 프로필에 지금 하는 모드팩과 시즌을 보여줍니다.
             </div>
+            <div class="settings-elements content-center">
+                <div class="discord-btn" data-on="1">표시</div>
+                <div class="discord-btn" data-on="0">숨기기</div>
+            </div>
+        </div>
 
-            <div class="settings-elements content-evenly close-box">
-                <div class="close-launcher close-btn">Environnement INTEL</div>
-                <div class="close-none close-btn">Environnement SILICON</div>
-            </div>
-        </div> -->
     </div>
 </div>

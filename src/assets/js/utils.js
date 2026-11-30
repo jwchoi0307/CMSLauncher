@@ -22,20 +22,51 @@ async function setBackground(theme) {
         theme = configClient?.launcher_config?.theme || "auto"
         theme = await ipcRenderer.invoke('is-dark-theme', theme).then(res => res)
     }
-    let background
-    let body = document.body;
-    body.className = theme ? 'dark global' : 'light global';
-    if (fs.existsSync(`${__dirname}/assets/images/background/easterEgg`) && Math.random() < 0.005) {
-        let backgrounds = fs.readdirSync(`${__dirname}/assets/images/background/easterEgg`);
-        let Background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-        background = `url(./assets/images/background/easterEgg/${Background})`;
-    } else if (fs.existsSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`)) {
-        let backgrounds = fs.readdirSync(`${__dirname}/assets/images/background/${theme ? 'dark' : 'light'}`);
-        let Background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
-        background = `linear-gradient(#00000080, #00000080), url(./assets/images/background/${theme ? 'dark' : 'light'}/${Background})`;
-    }
-    body.style.backgroundImage = background ? background : theme ? '#000' : '#fff';
-    body.style.backgroundSize = 'cover';
+    document.body.className = theme ? 'dark global' : 'light global';
+    startBackgrounds()
+}
+
+// assets/images/background/home/ 의 사진을 이름순으로 돌아가며 보여줍니다.
+const BACKGROUND_SECONDS = 12
+let backgroundsStarted = false
+function startBackgrounds() {
+    if (backgroundsStarted) return
+    backgroundsStarted = true
+    const dir = `${__dirname}/assets/images/background/home`
+    let files = []
+    try { files = fs.readdirSync(dir).filter(f => /\.(jpe?g|png|webp)$/i.test(f)).sort() } catch { }
+    if (!files.length) return
+
+    const layers = [0, 1].map(() => {
+        const el = document.createElement('div')
+        el.className = 'bg-layer'
+        return el
+    })
+    const shade = document.createElement('div')
+    shade.className = 'bg-shade'
+    document.body.prepend(...layers, shade)
+
+    let index = 0, front = 0
+    const url = (i) => `./assets/images/background/home/${encodeURIComponent(files[i])}`
+    layers[0].style.backgroundImage = `url("${url(0)}")`
+    layers[0].classList.add('is-visible')
+    if (files.length < 2) return
+
+    setInterval(() => {
+        if (document.hidden) return
+        const next = (index + 1) % files.length
+        const img = new Image()
+        // 다 읽은 뒤에 바꿔야 검은 화면이 깜빡이지 않음
+        img.onload = () => {
+            const back = 1 - front
+            layers[back].style.backgroundImage = `url("${url(next)}")`
+            layers[back].classList.add('is-visible')
+            layers[front].classList.remove('is-visible')
+            front = back
+        }
+        img.src = url(next)
+        index = next
+    }, BACKGROUND_SECONDS * 1000)
 }
 
 async function changePanel(id) {
@@ -74,12 +105,24 @@ async function accountSelect(data) {
 
     if (activeAccount) activeAccount.classList.toggle('account-select');
     account.classList.add('account-select');
+    let profileName = document.querySelector('.profile-name')
+    if (profileName) profileName.textContent = data.name
     if (data?.profile?.skins[0]?.base64) headplayer(data.profile.skins[0].base64);
 }
 
 async function headplayer(skinBase64) {
     let skin = await new skin2D().creatHeadTexture(skinBase64);
     document.querySelector(".player-head").style.backgroundImage = `url(${skin})`;
+}
+
+// 마인크래프트 클라이언트처럼 기본 포트면 SRV 레코드(_minecraft._tcp.<주소>)를 먼저 확인
+async function resolveServer(ip, port) {
+    if (Number(port) !== 25565) return { ip, port }
+    try {
+        let [srv] = await require('dns').promises.resolveSrv(`_minecraft._tcp.${ip}`)
+        if (srv) return { ip: srv.name, port: srv.port }
+    } catch { }
+    return { ip, port }
 }
 
 async function setStatus(opt) {
@@ -89,7 +132,7 @@ async function setStatus(opt) {
 
     if (!opt) {
         statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Ferme - 0 ms`
+        statusServerElement.innerHTML = `오프라인`
         document.querySelector('.status-player-count').classList.add('red')
         playersOnline.innerHTML = '0'
         return
@@ -97,17 +140,19 @@ async function setStatus(opt) {
 
     let { ip, port, nameServer } = opt
     nameServerElement.innerHTML = nameServer
-    let status = new Status(ip, port);
+    let target = await resolveServer(ip, port);
+    let status = new Status(target.ip, target.port);
     let statusServer = await status.getStatus().then(res => res).catch(err => err);
 
     if (!statusServer.error) {
         statusServerElement.classList.remove('red')
         document.querySelector('.status-player-count').classList.remove('red')
-        statusServerElement.innerHTML = `En ligne - ${statusServer.ms ? statusServer.ms : 0} ms`
+        statusServerElement.innerHTML = `접속 중`
+        document.querySelector('.status-player-count .player-max').textContent = ` / ${statusServer.playersMax ?? '-'}`
         playersOnline.innerHTML = statusServer.playersConnect ? statusServer.playersConnect : '0'
     } else {
         statusServerElement.classList.add('red')
-        statusServerElement.innerHTML = `Ferme - 0 ms`
+        statusServerElement.innerHTML = `오프라인`
         document.querySelector('.status-player-count').classList.add('red')
         playersOnline.innerHTML = '0'
     }

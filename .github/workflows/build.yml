@@ -1,58 +1,26 @@
-# module du helios launcher
-name: Launcher Build
+# 태그(v1.0.1 등)를 올리면 Windows 설치 파일을 만들어 초안 릴리스로 올립니다.
+# 초안을 확인하고 GitHub 에서 Publish release 를 눌러야 플레이어에게 업데이트가 나갑니다.
+name: Release
 on:
   push:
-    branches: [ master ]
+    tags: ['v*']
+
+permissions:
+  contents: write
 
 jobs:
-  create-release:
-    runs-on: ubuntu-latest
+  windows:
+    runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-
-      - name: Get version
-        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_ENV
-      
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          tag_name: ${{ env.version }}
-          release_name: release ${{ env.version }}
-          draft: false
-          prerelease: ${{ contains(env.version, 'beta') || contains(env.version, 'alpha') }}
-
-  build-launcher:
-    needs: create-release
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [macos-14, ubuntu-latest, windows-latest]
-
-    steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v1
-
-      - name: Set up Node
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18.x
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: 3.x
-
-      - name: Install Dependencies
-        run: npm ci
+          node-version: 22
+      - name: 태그와 package.json 버전이 같은지 확인
         shell: bash
-
-      - name: Build
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run build
         env:
-          GH_TOKEN: ${{ secrets.github_token }}
-        run: npm run build
-        shell: bash
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: '1'

@@ -95,9 +95,10 @@ class Launcher {
                 instance_select: null,
                 java_config: {
                     java_path: null,
+                    // 큰 모드팩(수백 개)은 4GB로는 부족합니다: 최대 10GB, PC 전체 RAM의 60% 이내
                     java_memory: {
                         min: 2,
-                        max: 4
+                        max: Math.max(4, Math.min(10, Math.floor(os.totalmem() / 1024 ** 3 * 0.6)))
                     }
                 },
                 game_config: {
@@ -144,8 +145,8 @@ class Launcher {
                 if (account.meta.type === 'Xbox') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: '로그인',
+                        content: `계정 확인 중: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });
@@ -169,8 +170,8 @@ class Launcher {
                 } else if (account.meta.type == 'AZauth') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: '로그인',
+                        content: `계정 확인 중: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });
@@ -193,8 +194,8 @@ class Launcher {
                 } else if (account.meta.type == 'Mojang') {
                     console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
                     popupRefresh.openPopup({
-                        title: 'Connexion',
-                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        title: '로그인',
+                        content: `계정 확인 중: ${account.name}`,
                         color: 'var(--color)',
                         background: false
                     });

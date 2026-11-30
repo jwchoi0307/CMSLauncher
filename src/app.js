@@ -16,6 +16,9 @@ const MainWindow = require("./assets/js/windows/mainWindow.js");
 
 let dev = process.env.NODE_ENV === 'dev';
 
+// 작업 표시줄 이름·아이콘 묶음 (build.js 의 appId 와 같아야 함)
+app.setAppUserModelId('cms.launcher');
+
 if (dev) {
     let appPath = path.resolve('./data/Launcher').replace(/\\/g, '/');
     let appdata = path.resolve('./data').replace(/\\/g, '/');
@@ -96,7 +99,7 @@ autoUpdater.on('update-available', () => {
 });
 
 ipcMain.on('start-update', () => {
-    autoUpdater.downloadUpdate();
+    autoUpdater.downloadUpdate().catch(err => console.error('update download failed', err?.message)); // 화면에는 'error' 이벤트로 전달됨
 })
 
 autoUpdater.on('update-not-available', () => {
@@ -105,7 +108,7 @@ autoUpdater.on('update-not-available', () => {
 });
 
 autoUpdater.on('update-downloaded', () => {
-    autoUpdater.quitAndInstall();
+    autoUpdater.quitAndInstall(true, true); // 설치 화면 없이 같은 위치에 설치하고 다시 실행
 });
 
 autoUpdater.on('download-progress', (progress) => {

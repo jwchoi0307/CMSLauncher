@@ -5,7 +5,13 @@ const JavaScriptObfuscator = require('javascript-obfuscator');
 const png2icons = require('png2icons');
 const { Jimp, JimpMime } = require('jimp');
 
-const { preductname } = require('./package.json');
+const { preductname, version, repository } = require('./package.json');
+
+// 자동 업데이트가 확인할 저장소 = package.json 의 repository.url
+// LOCAL_BUILD=1 : 저장소 없이 시험용으로만 빌드 / PUBLISH=1 : GitHub 에 초안(draft) 릴리스로 업로드 (GitHub Actions 에서 사용)
+const [, owner, repo] = repository.url.match(/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?$/) || [];
+const LOCAL = process.env.LOCAL_BUILD === '1';
+const PUBLISH = process.env.PUBLISH === '1';
 
 class Index {
     async init() {
@@ -58,14 +64,21 @@ class Index {
     }
 
     async buildPlatform() {
+        if (!LOCAL && (!owner || !repo || owner === 'OWNER' || owner.toLowerCase() === 'luuxis')) {
+            console.error('package.json 의 repository.url 을 내 GitHub 저장소로 바꾸세요 (시험 빌드는 LOCAL_BUILD=1).');
+            process.exitCode = 1;
+            return;
+        }
+        console.log(`${preductname} ${version} → ${LOCAL ? '시험 빌드' : `${owner}/${repo}`}`);
         await this.Obfuscate();
         builder.build({
+            publish: PUBLISH && !LOCAL ? 'always' : 'never',
             config: {
                 generateUpdatesFilesForAllChannels: false,
-                appId: preductname,
+                appId: 'cms.launcher',
                 productName: preductname,
                 copyright: `Copyright © 2020-${new Date().getFullYear()} Luuxis`,
-                artifactName: "${productName}-${os}-${arch}.${ext}",
+                artifactName: "CMS-Launcher-${os}-${arch}.${ext}",
                 extraMetadata: { main: 'app/app.js' },
                 files: ["app/**/*", "package.json", "LICENSE.md"],
                 directories: {
@@ -78,24 +91,19 @@ class Index {
                 },
                 nodeGypRebuild: false,
                 npmRebuild: true,
-                publish: [{
-                    provider: "github",
-                    releaseType: 'release',
-                }],
+                // 초안으로 올라가고, GitHub 에서 Publish 를 눌러야 플레이어에게 나갑니다.
+                publish: LOCAL ? [{ provider: 'generic', url: 'http://localhost:8098' }] : [{ provider: 'github', owner, repo, releaseType: 'draft' }],
                 win: {
                     icon: "./app/assets/images/icon/icon.ico",
                     target: [{
                         target: "nsis",
                         arch: "x64"
-                    },
-                    {
-                        target: "nsis",
-                        arch: "arm64"
                     }]
                 },
                 nsis: {
-                    oneClick: true,
-                    allowToChangeInstallationDirectory: false,
+                    oneClick: false,
+                    perMachine: false,
+                    allowToChangeInstallationDirectory: true,
                     createDesktopShortcut: true,
                     runAfterFinish: true
                 },
@@ -121,7 +129,7 @@ class Index {
                         { x: 130, y: 220 },
                         { x: 410, y: 220, type: 'link', path: '/Applications' }
                     ],
-                    artifactName: "${productName}-mac-${arch}.${ext}",
+                    artifactName: "CMS-Launcher-mac-${arch}.${ext}",
                     format: "ULFO"
                 },
                 linux: {
@@ -133,9 +141,10 @@ class Index {
                 }
             }
         }).then(() => {
-            console.log('le build est terminé')
+            console.log('빌드 완료 → dist/')
         }).catch(err => {
-            console.error('Error during build!', err)
+            console.error('빌드 오류', err)
+            process.exitCode = 1
         })
     }
 

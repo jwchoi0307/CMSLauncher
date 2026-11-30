@@ -53,8 +53,8 @@ class Settings {
                 let id = e.target.id
                 if (e.target.classList.contains('account')) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: '로그인',
+                        content: '잠시만 기다려 주세요...',
                         color: 'var(--color)'
                     })
 
@@ -72,8 +72,8 @@ class Settings {
 
                 if (e.target.classList.contains("delete-profile")) {
                     popupAccount.openPopup({
-                        title: 'Connexion',
-                        content: 'Veuillez patienter...',
+                        title: '로그인',
+                        content: '잠시만 기다려 주세요...',
                         color: 'var(--color)'
                     })
                     await this.db.deleteData('accounts', id);
@@ -127,8 +127,8 @@ class Settings {
         let totalMem = Math.trunc(os.totalmem() / 1073741824 * 10) / 10;
         let freeMem = Math.trunc(os.freemem() / 1073741824 * 10) / 10;
 
-        document.getElementById("total-ram").textContent = `${totalMem} Go`;
-        document.getElementById("free-ram").textContent = `${freeMem} Go`;
+        document.getElementById("total-ram").textContent = `${totalMem} GB`;
+        document.getElementById("free-ram").textContent = `${freeMem} GB`;
 
         let sliderDiv = document.querySelector(".memory-slider");
         sliderDiv.setAttribute("max", Math.trunc((80 * totalMem) / 100));
@@ -149,13 +149,13 @@ class Settings {
         let minSpan = document.querySelector(".slider-touch-left span");
         let maxSpan = document.querySelector(".slider-touch-right span");
 
-        minSpan.setAttribute("value", `${ram.ramMin} Go`);
-        maxSpan.setAttribute("value", `${ram.ramMax} Go`);
+        minSpan.setAttribute("value", `${ram.ramMin} GB`);
+        maxSpan.setAttribute("value", `${ram.ramMax} GB`);
 
         slider.on("change", async (min, max) => {
             let config = await this.db.readData('configClient');
-            minSpan.setAttribute("value", `${min} Go`);
-            maxSpan.setAttribute("value", `${max} Go`);
+            minSpan.setAttribute("value", `${min} GB`);
+            maxSpan.setAttribute("value", `${max} GB`);
             config.java_config.java_memory = { min: min, max: max };
             this.db.updateData('configClient', config);
         });
@@ -166,7 +166,7 @@ class Settings {
         javaPathText.textContent = `${await appdata()}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}/runtime`;
 
         let configClient = await this.db.readData('configClient')
-        let javaPath = configClient?.java_config?.java_path || 'Utiliser la version de java livre avec le launcher';
+        let javaPath = configClient?.java_config?.java_path || '런처에 포함된 자바 사용';
         let javaPathInputTxt = document.querySelector(".java-path-input-text");
         let javaPathInputFile = document.querySelector(".java-path-input-file");
         javaPathInputTxt.value = javaPath;
@@ -187,12 +187,12 @@ class Settings {
                 javaPathInputTxt.value = file;
                 configClient.java_config.java_path = file
                 await this.db.updateData('configClient', configClient);
-            } else alert("Le nom du fichier doit être java ou javaw");
+            } else alert("파일 이름은 java 또는 javaw 여야 합니다");
         });
 
         document.querySelector(".java-path-reset").addEventListener("click", async () => {
             let configClient = await this.db.readData('configClient')
-            javaPathInputTxt.value = 'Utiliser la version de java livre avec le launcher';
+            javaPathInputTxt.value = '런처에 포함된 자바 사용';
             configClient.java_config.java_path = null
             await this.db.updateData('configClient', configClient);
         });
@@ -287,6 +287,20 @@ class Settings {
                 await this.db.updateData('configClient', configClient);
             }
         })
+
+        const { DiscordStatus } = require(`${__dirname}/assets/js/utils/discord.js`);
+        document.querySelectorAll('.discord-setting').forEach(el => el.hidden = !DiscordStatus.validId(this.config.discord?.client_id));
+        const discordButtons = document.querySelectorAll('.discord-btn');
+        const drawDiscord = (on) => discordButtons.forEach(b => b.classList.toggle('active-discord', (b.dataset.on === '1') === on));
+        drawDiscord(configClient?.launcher_config?.discord !== false);
+        discordButtons.forEach(btn => btn.addEventListener('click', async () => {
+            const on = btn.dataset.on === '1';
+            let configClient = await this.db.readData('configClient')
+            configClient.launcher_config.discord = on;
+            await this.db.updateData('configClient', configClient);
+            drawDiscord(on);
+            document.dispatchEvent(new CustomEvent('discord-setting', { detail: on }));
+        }))
 
         let closeBox = document.querySelector(".close-box");
         let closeLauncher = configClient?.launcher_config?.closeLauncher || "close-launcher";

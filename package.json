@@ -1,19 +1,20 @@
 {
-    "name": "Selvania-Launcher",
-    "preductname": "Selvania Launcher",
-    "version": "2.2.2",
-    "description": "Launcher Mincraft pour le serveur Selvania",
+    "name": "cms-launcher",
+    "productName": "CMS Launcher",
+    "preductname": "CMS Launcher",
+    "version": "1.0.0",
+    "description": "시즌제 모드팩 런처 (Selvania Launcher by Luuxis 기반)",
     "main": "src/app.js",
     "author": {
         "name": "luuxis, Inc.",
         "email": "contact@luuxis.fr",
         "url": "https://github.com/luuxis"
     },
-    "url": "http://luuxcraft.fr/api/user/bb8f5247-1d38-41bb-ab6d-3200471a06b2",
+    "url": "https://choimodserver.pages.dev/launcher",
     "scripts": {
         "start": "cross-env-shell NODE_ENV=dev electron .",
         "dev": "cross-env-shell DEV_TOOL=open nodemon --exec npm start",
-        "build": "node build.js --obf=true --build=platform",
+        "build": "node build.js --obf=false --build=platform",
         "icon": "node build.js --icon"
     },
     "license": "CCANC",
@@ -39,6 +40,6 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/luuxis/Selvania-Launcher.git"
+        "url": "git+https://github.com/jwchoi0307/CMSLauncher.git"
     }
 }

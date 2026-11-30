@@ -9,8 +9,46 @@ body {
     padding: 0;
     user-select: none;
     color: var(--color);
-    font-family: 'Poppins';
-    font-weight: bolder;
+    font-family: var(--font-body);
+    font-weight: 600;
+    background: #07080D;
+    overflow: hidden;
+}
+
+/* 배경 사진 (utils.js startBackgrounds) */
+
+.bg-layer,
+.bg-shade {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.bg-layer {
+    background: center 40% / cover no-repeat;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+}
+
+.bg-layer.is-visible {
+    opacity: 1;
+}
+
+.bg-shade {
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, transparent 160px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.35) 42%, rgba(0, 0, 0, 0.05) 100%);
+}
+
+.panels {
+    position: absolute;
+    inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bg-layer {
+        transition: none;
+    }
 }
 
 img {
@@ -151,15 +189,22 @@ input::-webkit-inner-spin-button {
     width: 40%;
     padding: 15px;
     background: var(--background);
-    border-radius: 15px;
+    padding: 24px 28px;
+    box-sizing: border-box;
     z-index: 10;
 }
 
+.popup-content {
+    font-size: 15px;
+    line-height: 1.55;
+    font-weight: 500;
+    word-break: keep-all;
+}
+
 .popup-title {
-    text-align: center;
-    font-size: 2rem;
-    border-bottom: solid 4px var(--color);
-    margin-bottom: 1rem;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
 }
 
 .popup-options {
@@ -169,14 +214,13 @@ input::-webkit-inner-spin-button {
 }
 
 .popup-button {
-    background: none;
-    color: var(--color);
-    border: solid 4px var(--element-color);
-    border-radius: 10px;
-    padding: 0.3rem 4rem;
-    font-size: inherit;
-    font-weight: bold;
-    margin: 15px 10px;
+    background: var(--element-color);
+    color: #fff;
+    border: 0;
+    padding: 12px 40px;
+    font: 700 15px var(--font-body);
+    margin: 20px 0 0;
+    cursor: pointer;
 }
 
 .panel {

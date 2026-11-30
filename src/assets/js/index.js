@@ -30,9 +30,9 @@ class Splash {
 
     async startAnimation() {
         let splashes = [
-            { "message": "Je... vie...", "author": "Luuxis" },
-            { "message": "Salut je suis du code.", "author": "Luuxis" },
-            { "message": "Linux n'est pas un os, mais un kernel.", "author": "Luuxis" }
+            { "message": "새 시즌, 새 월드.", "author": "CMS Launcher" },
+            { "message": "광물은 깊은 곳에 있습니다.", "author": "CMS Launcher" },
+            { "message": "오늘도 즐거운 마인크래프트.", "author": "CMS Launcher" }
         ];
         let splash = splashes[Math.floor(Math.random() * splashes.length)];
         this.splashMessage.textContent = splash.message;
@@ -51,14 +51,23 @@ class Splash {
     }
 
     async checkUpdate() {
-        this.setStatus(`Recherche de mise à jour...`);
+        this.setStatus(`업데이트 확인 중...`);
 
-        ipcRenderer.invoke('update-app').then().catch(err => {
-            return this.shutdown(`erreur lors de la recherche de mise à jour :<br>${err.message}`);
-        });
+        // 업데이트 서버에 문제가 있어도 게임은 할 수 있어야 하므로, 실패하면 그냥 런처를 켭니다.
+        let done = false;
+        const proceed = (reason) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            console.warn('update skipped:', reason);
+            this.maintenanceCheck();
+        }
+        const timer = setTimeout(() => proceed('timeout'), 15000);
 
         ipcRenderer.on('updateAvailable', () => {
-            this.setStatus(`Mise à jour disponible !`);
+            if (done) return;
+            clearTimeout(timer);
+            this.setStatus(`업데이트가 있습니다`);
             if (os.platform() == 'win32') {
                 this.toggleProgress();
                 ipcRenderer.send('start-update');
@@ -67,7 +76,7 @@ class Splash {
         })
 
         ipcRenderer.on('error', (event, err) => {
-            if (err) return this.shutdown(`${err.message}`);
+            proceed(err?.message || 'error');
         })
 
         ipcRenderer.on('download-progress', (event, progress) => {
@@ -76,9 +85,10 @@ class Splash {
         })
 
         ipcRenderer.on('update-not-available', () => {
-            console.error("Mise à jour non disponible");
-            this.maintenanceCheck();
+            proceed('up to date');
         })
+
+        ipcRenderer.invoke('update-app').catch(err => proceed(err.message));
     }
 
     getLatestReleaseForOS(os, preferredFormat, asset) {
@@ -102,13 +112,13 @@ class Splash {
         let latest;
 
         if (os.platform() == 'darwin') latest = this.getLatestReleaseForOS('mac', '.dmg', latestRelease);
-        else if (os == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
+        else if (os.platform() == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
 
 
-        this.setStatus(`Mise à jour disponible !<br><div class="download-update">Télécharger</div>`);
+        this.setStatus(`업데이트가 있습니다<br><div class="download-update">다운로드</div>`);
         document.querySelector(".download-update").addEventListener("click", () => {
             shell.openExternal(latest.browser_download_url);
-            return this.shutdown("Téléchargement en cours...");
+            return this.shutdown("다운로드 중...");
         });
     }
 
@@ -119,21 +129,21 @@ class Splash {
             this.startLauncher();
         }).catch(e => {
             console.error(e);
-            return this.shutdown("Aucune connexion internet détectée,<br>veuillez réessayer ultérieurement.");
+            return this.shutdown("배포 서버에 연결할 수 없습니다.<br>인터넷 연결을 확인하고 다시 시도하세요.");
         })
     }
 
     startLauncher() {
-        this.setStatus(`Démarrage du launcher`);
+        this.setStatus(`런처 시작 중`);
         ipcRenderer.send('main-window-open');
         ipcRenderer.send('update-window-close');
     }
 
     shutdown(text) {
-        this.setStatus(`${text}<br>Arrêt dans 5s`);
+        this.setStatus(`${text}<br>5초 후 종료`);
         let i = 4;
         setInterval(() => {
-            this.setStatus(`${text}<br>Arrêt dans ${i--}s`);
+            this.setStatus(`${text}<br>${i--}초 후 종료`);
             if (i < 0) ipcRenderer.send('update-window-close');
         }, 1000);
     }

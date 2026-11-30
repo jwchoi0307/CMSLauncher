@@ -1,61 +1,99 @@
 <div class="container">
-    <div class="status-server">
-        <img class="server-status-icon" src="assets/images/icon/icon.png">
-        <div class="server-status-infos">
-            <div class="server-status-name">Minecraft</div>
-            <div class="server-status-text">operationeel - 0 ms</div>
-        </div>
-        <div class="status-player-count">
-            <div class="player-count">0</div>
-        </div>
-    </div>
+    <nav class="rail" aria-label="메인 메뉴">
+        <div class="rail-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <div class="home-bottom">
-        <div class="new-tab">
-            <div class="titre-tab-new">Actualités</div>
-            <div class="news-list content-scroll"></div>
-        </div>
-        <div class="social-tab">
-            <div class="social-list content-scroll">
-                <div data-url="https://discord.gg/e9q7Yr2cuQ" class="social-block">
-                    <div class="icon-discord icon-social"></div>
-                </div>
+        <button type="button" class="rail-btn" data-view="notice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <span>공지</span>
+        </button>
+        <button type="button" class="rail-btn is-on" data-view="game">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="0.8"/><circle cx="18" cy="13.5" r="0.8"/></svg>
+            <span>게임</span>
+        </button>
 
-                <div data-url="https://github.com/luuxis" class="social-block">
-                    <div class="icon-github icon-social"></div>
-                </div>
+        <div class="rail-space"></div>
+        <div class="social-list"></div>
 
-                <div data-url="https://www.youtube.com/LuuxisHD" class="social-block">
-                    <div class="icon-youtube icon-social"></div>
+        <button type="button" class="rail-btn settings-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>설정</span>
+        </button>
+    </nav>
+
+    <main class="home-main">
+        <header class="home-top">
+            <div class="brand">CMS Launcher</div>
+            <button type="button" class="profile-btn" aria-label="계정 설정 열기">
+                <span class="profile-name"></span>
+                <span class="profile-ring"><span class="player-head"></span></span>
+            </button>
+        </header>
+
+        <section class="home-content">
+            <div class="view view-game is-shown">
+                <div class="pack-tags"><span class="pack-tag">MODPACK</span><span class="pack-loader"></span></div>
+                <h1 class="season-title"></h1>
+                <div class="season-no"></div>
+                <div class="season-meta"></div>
+                <div class="pack-actions">
+                    <button type="button" class="ghost-btn mods-btn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h12"/></svg>모드 목록
+                    </button>
+                    <button type="button" class="ghost-btn folder-btn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>폴더 열기
+                    </button>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="sidebar">
-        <div class="player-options">
-            <div class="player-head"></div>
-        </div>
-
-        <div class="play-elements">
-            <div class="play-instance">
-                <button class="play-btn">Jouer</button>
-                <div class="instance-select icon-arrow"></div>
+            <div class="view view-notice content-scroll">
+                <h1 class="notice-heading">공지사항</h1>
+                <div class="news-list"></div>
             </div>
-            <div class="info-starting-game">
-                <div class="info-starting-game-text">Connexion...</div>
-                <progress value="0" max="0" class="progress-bar"></progress>
+        </section>
+
+        <div class="credit">Selvania Launcher by Luuxis 기반</div>
+
+        <footer class="home-footer">
+            <div class="picker">
+                <div class="picker-menu" role="listbox" aria-label="모드팩 선택">
+                    <span class="picker-label">모드팩</span>
+                    <div class="instances-List"></div>
+                </div>
+                <button type="button" class="picker-btn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="pack-icon"></span>
+                    <span class="picker-text"><small>모드팩</small><b class="picker-name"></b></span>
+                    <svg class="picker-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+                </button>
             </div>
-        </div>
 
-        <div class="settings-btn icon-settings"></div>
-    </div>
+            <div class="play-elements">
+                <button type="button" class="play-instance">
+                    <span class="play-btn">PLAY</span>
+                    <span class="play-line"></span>
+                    <span class="play-name"></span>
+                </button>
+                <div class="info-starting-game">
+                    <div class="info-starting-game-text">준비 중...</div>
+                    <progress value="0" max="0" class="progress-bar"></progress>
+                </div>
+            </div>
 
-    <div class="instance-popup">
-        <div class="instances-tab">
-            <div class="close-popup icon-close"></div>
-            <p>Choisissez votre instance...</p>
-            <div class="instances-List"></div>
+            <div class="status-server">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+                <div class="server-status-infos">
+                    <div class="server-status-name" hidden></div>
+                    <div class="server-status-text">확인 중...</div>
+                    <div class="status-player-count"><span class="player-count">-</span><span class="player-max"></span></div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <div class="mods-popup" hidden>
+        <div class="mods-panel" role="dialog" aria-label="모드 목록">
+            <div class="mods-head"><b>모드 목록</b><span class="mods-count"></span><button type="button" class="mods-close icon-close" aria-label="닫기"></button></div>
+            <input type="text" class="mods-search" placeholder="모드 검색" aria-label="모드 검색">
+            <div class="mods-list"></div>
         </div>
     </div>
 </div>
