@@ -14,7 +14,6 @@ class Splash {
     constructor() {
         this.splash = document.querySelector(".splash");
         this.splashMessage = document.querySelector(".splash-message");
-        this.splashAuthor = document.querySelector(".splash-author");
         this.message = document.querySelector(".message");
         this.progress = document.querySelector(".progress");
         document.addEventListener('DOMContentLoaded', async () => {
@@ -29,24 +28,12 @@ class Splash {
     }
 
     async startAnimation() {
-        let splashes = [
-            { "message": "새 시즌, 새 월드.", "author": "CMS Launcher" },
-            { "message": "광물은 깊은 곳에 있습니다.", "author": "CMS Launcher" },
-            { "message": "오늘도 즐거운 마인크래프트.", "author": "CMS Launcher" }
-        ];
-        let splash = splashes[Math.floor(Math.random() * splashes.length)];
-        this.splashMessage.textContent = splash.message;
-        this.splashAuthor.children[0].textContent = "@" + splash.author;
-        await sleep(100);
         document.querySelector("#splash").style.display = "block";
-        await sleep(500);
+        await sleep(50);
         this.splash.classList.add("opacity");
-        await sleep(500);
-        this.splash.classList.add("translate");
         this.splashMessage.classList.add("opacity");
-        this.splashAuthor.classList.add("opacity");
         this.message.classList.add("opacity");
-        await sleep(1000);
+        await sleep(400);
         this.checkUpdate();
     }
 

@@ -185,7 +185,7 @@ class Home {
             if (ram < instance.minRam) {
                 const el = document.createElement('div')
                 el.className = 'season-ram low'
-                el.textContent = `권장 RAM ${instance.minRam}GB · 지금 ${ram}GB (설정 → 자바에서 변경)`
+                el.textContent = `권장 RAM ${instance.minRam}GB (현재 할당량은 ${ram}GB입니다) · 설정 → 자바에서 변경`
                 metaEl.appendChild(el)
             }
         }

@@ -3,7 +3,7 @@
 
 body {
     background-color: var(--background);
-    font-family: Pretendard;
+    font-family: var(--font-body);
     letter-spacing: 0px;
 }
 
@@ -14,12 +14,12 @@ img {
 
 .splash {
     position: absolute;
-    top: 180px;
+    top: 129px;
     left: 50%;
     transform: translate(-50%);
     width: 140px;
     height: 140px;
-    transition: opacity .3s, top 1.5s;
+    transition: opacity .3s;
     opacity: 0;
 }
 
@@ -27,44 +27,22 @@ img {
     opacity: 1;
 }
 
-.splash.translate {
-    top: 129px;
-}
-
 .splash-message {
     position: absolute;
     top: 289px;
     left: 0px;
     width: 400px;
-    font: normal normal bold 19px/29px Pretendard;
+    margin: 0;
+    font: 700 30px/36px var(--font-display);
+    text-transform: uppercase;
     text-align: center;
     letter-spacing: 0px;
-    transition: opacity 1.5s;
+    transition: opacity .3s;
     color: var(--color);
     opacity: 0;
 }
 
 .splash-message.opacity {
-    opacity: 1;
-}
-
-.splash-author {
-    position: absolute;
-    top: 326px;
-    left: 0px;
-    width: 400px;
-    text-align: center;
-    transition: opacity 1.5s;
-    font: normal normal normal 9px/13px Pretendard;
-    color: var(--color);
-    opacity: 0;
-}
-
-.splash-author .author {
-    font: normal normal bold 9px/13px Pretendard;
-}
-
-.splash-author.opacity {
     opacity: 1;
 }
 
@@ -74,8 +52,8 @@ img {
     left: 0px;
     width: 400px;
     text-align: center;
-    transition: opacity 1.5s;
-    font: normal normal bold 18px/27px Pretendard;
+    transition: opacity .3s;
+    font: 500 15px/24px var(--font-body);
     color: var(--color);
     opacity: 0;
 }
@@ -88,7 +66,7 @@ img {
     font: normal normal bold 22px / 45px Pretendard;
     color: var(--color);
     border: 2px solid var(--color);
-    border-radius: 15px;
+    border-radius: 0;
     transition: background-color .2s, color .2s;
 }
 
@@ -120,10 +98,10 @@ img {
 .progress::-webkit-progress-bar {
     background-color: var(--background);
     border: solid 1px var(--element-color);
-    border-radius: 10px;
+    border-radius: 0;
 }
 
 .progress::-webkit-progress-value {
     background-color: var(--element-color);
-    border-radius: 10px;
+    border-radius: 0;
 }
