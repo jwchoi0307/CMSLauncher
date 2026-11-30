@@ -22,6 +22,7 @@ class Home {
         this.socialLinks()
         this.modsPopup()
         this.discordStatus()
+        document.addEventListener('ram-changed', e => this.showMeta(e.detail))
         this.instancesSelect()
         document.querySelector('.settings-btn').addEventListener('click', () => changePanel('settings'))
         document.querySelector('.profile-btn').addEventListener('click', () => {
@@ -169,6 +170,21 @@ class Home {
         el.style.background = /^#[0-9a-f]{6}$/i.test(instance.color || '') ? instance.color : ''
     }
 
+    // 시즌 종료일과 RAM 안내. 설정에서 RAM 을 바꾸면 다시 그립니다.
+    async showMeta(ram) {
+        if (ram === undefined) ram = (await this.db.readData('configClient'))?.java_config?.java_memory?.max
+        const instance = this.current
+        if (!instance) return
+        const metaEl = document.querySelector('.season-meta')
+        metaEl.textContent = instance.endDate ? `시즌 종료 ${instance.endDate}` : ''
+        if (instance.minRam && ram < instance.minRam) {
+            const el = document.createElement('div')
+            el.className = 'season-ram low'
+            el.textContent = `권장 RAM ${instance.minRam}GB (현재 할당량은 ${ram}GB입니다) · 설정 → 자바에서 변경`
+            metaEl.appendChild(el)
+        }
+    }
+
     async showSeason(instance) {
         this.current = instance
         const title = instance.title || instance.name
@@ -177,18 +193,7 @@ class Home {
         document.querySelector('.pack-loader').textContent = `NeoForge · ${instance.loader.minecraft_version}`
         document.querySelector('.season-no').textContent = this.seasonLabel(instance)
 
-        const metaEl = document.querySelector('.season-meta')
-        metaEl.textContent = instance.endDate ? `시즌 종료 ${instance.endDate}` : ''
-        if (instance.minRam) {
-            const configClient = await this.db.readData('configClient')
-            const ram = configClient?.java_config?.java_memory?.max
-            if (ram < instance.minRam) {
-                const el = document.createElement('div')
-                el.className = 'season-ram low'
-                el.textContent = `권장 RAM ${instance.minRam}GB (현재 할당량은 ${ram}GB입니다) · 설정 → 자바에서 변경`
-                metaEl.appendChild(el)
-            }
-        }
+        await this.showMeta()
 
         if (instance.status) await setStatus(instance.status)
         else {

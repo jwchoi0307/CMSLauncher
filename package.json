@@ -2,7 +2,7 @@
     "name": "cms-launcher",
     "productName": "CMS Launcher",
     "preductname": "CMS Launcher",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "시즌제 모드팩 런처 (Selvania Launcher by Luuxis 기반)",
     "main": "src/app.js",
     "author": {

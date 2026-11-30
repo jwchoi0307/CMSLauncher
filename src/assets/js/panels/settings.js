@@ -158,7 +158,8 @@ class Settings {
             minSpan.setAttribute("value", `${min} GB`);
             maxSpan.setAttribute("value", `${max} GB`);
             config.java_config.java_memory = { min: min, max: max };
-            this.db.updateData('configClient', config);
+            await this.db.updateData('configClient', config);
+            document.dispatchEvent(new CustomEvent('ram-changed', { detail: max }));
         });
     }
 
