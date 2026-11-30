@@ -438,3 +438,12 @@
 .discord-btn.active-discord {
     border-color: var(--element-color);
 }
+
+.game-path-text {
+    background: var(--shadow);
+    border: none;
+    color: var(--color);
+    padding: 0.5rem 1rem;
+    width: 50%;
+    text-overflow: ellipsis;
+}

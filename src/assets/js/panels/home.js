@@ -5,7 +5,7 @@
  * Modified for a season-based server launcher: season list, redesigned home screen,
  * Korean UI, links from the remote config.
  */
-import { config, database, logger, changePanel, appdata, setStatus, pkg, popup } from '../utils.js'
+import { config, database, logger, changePanel, gamePath, setStatus, pkg, popup } from '../utils.js'
 
 const { Launch } = require('minecraft-java-core')
 const { shell, ipcRenderer } = require('electron')
@@ -89,7 +89,7 @@ class Home {
     }
 
     async gamePath() {
-        return `${await appdata()}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}`
+        return gamePath(this.config)
     }
 
     // config.json 의 discord: { client_id, large_image }. client_id 가 없으면 쓰지 않습니다.
@@ -264,6 +264,7 @@ class Home {
     }
 
     async startGame() {
+        if (document.body.dataset.folderBusy || document.body.dataset.gameBusy) return
         let launch = new Launch()
         let configClient = await this.db.readData('configClient')
         let instance = await config.getInstanceList()
@@ -276,6 +277,12 @@ class Home {
         let progressBar = document.querySelector('.progress-bar')
 
         const gamePath = await this.gamePath()
+        // 외장 드라이브가 빠졌을 때 다른 곳에 새로 받지 않도록 멈춤
+        const root = require('path').parse(require('path').resolve(gamePath)).root
+        if (!require('fs').existsSync(root)) {
+            new popup().openPopup({ title: '게임 저장 위치를 찾을 수 없습니다', content: escapeHtml(`${root} 드라이브를 연결하거나 설정 → 런처에서 저장 위치를 바꿔 주세요.`), color: 'var(--color)', options: true })
+            return
+        }
         if (!(await this.ensureManualFiles(options, gamePath))) return;
 
         // config 같은 파일은 서버 쪽 버전이 바뀌었을 때만 교체 (utils/seasonSync.js 설명 참고)
@@ -335,6 +342,7 @@ class Home {
             }
         }
 
+        document.body.dataset.gameBusy = '1'
         launch.Launch(opt);
 
         playInstanceBTN.style.display = "none"
@@ -343,6 +351,7 @@ class Home {
         ipcRenderer.send('main-window-progress-load')
 
         const reset = () => {
+            delete document.body.dataset.gameBusy
             this.setDiscord(false)
             if (configClient.launcher_config.closeLauncher == 'close-launcher') ipcRenderer.send("main-window-show");
             ipcRenderer.send('main-window-progress-reset')

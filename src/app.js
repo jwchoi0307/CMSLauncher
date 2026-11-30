@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-const { app, ipcMain, nativeTheme } = require('electron');
+const { app, ipcMain, nativeTheme, dialog } = require('electron');
 const { Microsoft } = require('minecraft-java-core');
 const { autoUpdater } = require('electron-updater')
 
@@ -68,6 +68,11 @@ ipcMain.on('main-window-show', () => MainWindow.getWindow().show())
 
 ipcMain.handle('Microsoft-window', async (_, client_id) => {
     return await new Microsoft(client_id).getAuth();
+})
+
+ipcMain.handle('select-folder', async () => {
+    const res = await dialog.showOpenDialog(MainWindow.getWindow(), { title: '게임 저장 위치', properties: ['openDirectory', 'createDirectory'] });
+    return res.canceled ? null : res.filePaths[0];
 })
 
 ipcMain.handle('is-dark-theme', (_, theme) => {

@@ -80,6 +80,16 @@ async function appdata() {
     return await ipcRenderer.invoke('appData').then(path => path)
 }
 
+async function defaultGamePath(launcherConfig) {
+    return `${await appdata()}/${process.platform == 'darwin' ? launcherConfig.dataDirectory : `.${launcherConfig.dataDirectory}`}`
+}
+
+// 게임 파일(모드, 월드, 자바) 위치. 설정에서 바꿨으면 그 위치
+async function gamePath(launcherConfig) {
+    let configClient = await new database().readData('configClient');
+    return configClient?.launcher_config?.game_path || defaultGamePath(launcherConfig)
+}
+
 async function addAccount(data) {
     let skin = false
     if (data?.profile?.skins[0]?.base64) skin = await new skin2D().creatHeadTexture(data.profile.skins[0].base64);
@@ -161,6 +171,8 @@ async function setStatus(opt) {
 
 export {
     appdata as appdata,
+    gamePath as gamePath,
+    defaultGamePath as defaultGamePath,
     changePanel as changePanel,
     config as config,
     database as database,

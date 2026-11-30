@@ -3,8 +3,8 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-import { changePanel, accountSelect, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
-const { ipcRenderer } = require('electron');
+import { changePanel, accountSelect, database, Slider, config, setStatus, popup, gamePath, defaultGamePath, setBackground } from '../utils.js'
+const { ipcRenderer, shell } = require('electron');
 const os = require('os');
 
 class Settings {
@@ -18,6 +18,7 @@ class Settings {
         this.javaPath()
         this.resolution()
         this.launcher()
+        this.gameFolder()
     }
 
     navBTN() {
@@ -163,7 +164,7 @@ class Settings {
 
     async javaPath() {
         let javaPathText = document.querySelector(".java-path-txt")
-        javaPathText.textContent = `${await appdata()}/${process.platform == 'darwin' ? this.config.dataDirectory : `.${this.config.dataDirectory}`}/runtime`;
+        javaPathText.textContent = `${await gamePath(this.config)}/runtime`;
 
         let configClient = await this.db.readData('configClient')
         let javaPath = configClient?.java_config?.java_path || '런처에 포함된 자바 사용';
@@ -196,6 +197,91 @@ class Settings {
             configClient.java_config.java_path = null
             await this.db.updateData('configClient', configClient);
         });
+    }
+
+    // 게임 저장 위치 변경: 복사만 하고 원본은 지우지 않음 (utils/gameFolder.js)
+    async gameFolder() {
+        const path = require('path');
+        const folder = require(`${__dirname}/assets/js/utils/gameFolder.js`);
+        const text = document.querySelector('.game-path-text');
+        const draw = async () => {
+            const current = path.resolve(await gamePath(this.config));
+            text.value = current;
+            document.querySelector('.java-path-txt').textContent = path.join(current, 'runtime');
+        }
+        const message = (title, content) => {
+            const box = new popup();
+            box.openPopup({ title, content: '', color: 'var(--color)', options: true });
+            document.querySelector('.popup-content').textContent = content;
+        }
+        const save = async (value) => {
+            let configClient = await this.db.readData('configClient');
+            configClient.launcher_config.game_path = value;
+            await this.db.updateData('configClient', configClient);
+            await draw();
+        }
+
+        const move = async (target, hasGame, value) => {
+            const current = path.resolve(await gamePath(this.config));
+            if (hasGame) {
+                if (!confirm(`${target}\n\n이 위치에 이미 게임 파일이 있어 그 파일을 사용합니다.\n지금 위치의 월드와 설정은 복사되지 않습니다. 계속할까요?`)) return;
+                await save(value);
+                return message('저장 위치를 바꿨습니다', target);
+            }
+            if (!folder.hasGame(current)) {
+                await save(value);
+                return message('저장 위치를 바꿨습니다', target);
+            }
+            document.body.dataset.folderBusy = '1';
+            const box = new popup();
+            box.openPopup({ title: '게임 파일 복사 중', content: '', color: 'var(--color)' });
+            const content = document.querySelector('.popup-content');
+            document.querySelector('.popup-options').style.display = 'none';
+            content.textContent = '준비 중...';
+            try {
+                await folder.copy(current, target, (done, total) => {
+                    content.textContent = `${total ? Math.floor(done / total * 100) : 100}% (${(done / 1e9).toFixed(1)} / ${(total / 1e9).toFixed(1)}GB) · 런처를 닫지 마세요`;
+                });
+                await save(value);
+                message('저장 위치를 바꿨습니다', `새 위치에서 잘 되는지 확인한 뒤, 예전 폴더는 직접 지워도 됩니다: ${current}`);
+            } catch (e) {
+                console.error(e);
+                message('옮기지 못했습니다', `${e.message} 저장 위치는 그대로입니다.`);
+            } finally {
+                delete document.body.dataset.folderBusy;
+            }
+        }
+        const blocked = () => {
+            if (document.body.dataset.folderBusy) return true;
+            if (!document.body.dataset.gameBusy) return false;
+            message('지금은 바꿀 수 없습니다', '게임을 종료한 뒤 다시 시도하세요.');
+            return true;
+        }
+
+        document.querySelector('.game-path-set').addEventListener('click', async () => {
+            if (blocked()) return;
+            const chosen = await ipcRenderer.invoke('select-folder');
+            if (!chosen) return;
+            const launcherDir = process.env.NODE_ENV === 'dev' ? null : path.dirname(process.execPath);
+            const p = folder.plan(chosen, path.resolve(await gamePath(this.config)), launcherDir);
+            if (p.same) return;
+            if (p.error) return message('이 위치는 쓸 수 없습니다', p.error);
+            await move(p.target, p.hasGame, p.target);
+        });
+
+        document.querySelector('.game-path-reset').addEventListener('click', async () => {
+            if (blocked()) return;
+            const target = path.resolve(await defaultGamePath(this.config));
+            if (target === path.resolve(await gamePath(this.config))) return;
+            if (!folder.hasGame(target) && require('fs').existsSync(target) && require('fs').readdirSync(target).length) return message('이 위치는 쓸 수 없습니다', `${target} 폴더에 다른 파일이 있습니다.`);
+            await move(target, folder.hasGame(target), null);
+        });
+
+        document.querySelector('.game-path-open').addEventListener('click', async () => {
+            const current = path.resolve(await gamePath(this.config));
+            if (require('fs').existsSync(current)) shell.openPath(current);
+        });
+        await draw();
     }
 
     async resolution() {
