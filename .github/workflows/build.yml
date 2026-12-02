@@ -1,5 +1,6 @@
 # 태그(v1.0.1 등)를 올리면 Windows·Mac 설치 파일을 만들어 초안 릴리스로 올립니다.
-# 초안을 확인하고 GitHub 에서 Publish release 를 눌러야 플레이어에게 업데이트가 나갑니다.
+# 보통은 초안을 확인하고 GitHub 에서 Publish release 를 눌러야 플레이어에게 업데이트가 나갑니다.
+# 커밋 메시지에 [publish] 가 있으면 파일 6개가 모두 올라간 것을 확인한 뒤 자동으로 공개합니다.
 name: Release
 on:
   push:
@@ -24,6 +25,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH: '1'
+      # 업로드가 실패해도 빌드 도구가 성공으로 끝나는 경우가 있어, 초안에 파일이 실제로 있는지 확인
+      - name: 초안 업로드 확인
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for try in 1 2 3 4 5 6; do
+            names=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' || true)
+            missing=""
+            for f in CMS-Launcher-win-x64.exe CMS-Launcher-win-x64.exe.blockmap latest.yml; do echo "$names" | grep -qx "$f" || missing="$missing $f"; done
+            [ -z "$missing" ] && { echo "$names"; exit 0; }
+            echo "아직 없음:$missing (다시 확인 $try)"; sleep 30
+          done
+          exit 1
 
   # 같은 초안에 올라가도록 Windows 다음에 실행
   mac:
@@ -42,3 +57,38 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: 서명 확인
         run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/*.app
+      - name: 초안 업로드 확인
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for try in 1 2 3 4 5 6; do
+            names=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' || true)
+            missing=""
+            for f in CMS-Launcher-mac-universal.dmg CMS-Launcher-mac-universal.zip latest-mac.yml; do echo "$names" | grep -qx "$f" || missing="$missing $f"; done
+            [ -z "$missing" ] && { echo "$names"; exit 0; }
+            echo "아직 없음:$missing (다시 확인 $try)"; sleep 30
+          done
+          exit 1
+
+  publish:
+    needs: [windows, mac]
+    if: contains(github.event.head_commit.message, '[publish]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 파일 6개 확인 후 공개
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          names=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
+          echo "$names"
+          for f in CMS-Launcher-win-x64.exe CMS-Launcher-win-x64.exe.blockmap latest.yml CMS-Launcher-mac-universal.dmg CMS-Launcher-mac-universal.zip latest-mac.yml; do
+            echo "$names" | grep -qx "$f" || { echo "없음: $f → 공개하지 않음"; exit 1; }
+          done
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: 공개 주소에서 받아지는지 확인
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          sleep 20
+          curl -fsSL "$base/latest.yml" | grep -q "version: ${GITHUB_REF_NAME#v}"
+          curl -fsSL "$base/latest-mac.yml" | grep -q "version: ${GITHUB_REF_NAME#v}"
+          for f in CMS-Launcher-win-x64.exe CMS-Launcher-mac-universal.dmg; do curl -fsSLI "$base/$f" > /dev/null && echo "ok $f"; done
