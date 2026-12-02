@@ -58,22 +58,32 @@ img {
     opacity: 0;
 }
 
-.download-update {
-    position: absolute;
-    left: 25%;
-    margin-top: 20px;
+.download-update,
+.skip-update {
     width: 200px;
-    font: normal normal bold 22px / 45px Pretendard;
+    margin: 18px auto 0;
     color: var(--color);
-    border: 2px solid var(--color);
-    border-radius: 0;
-    transition: background-color .2s, color .2s;
+    cursor: pointer;
+}
+
+.download-update {
+    font: 700 18px/44px var(--font-body);
+    background: var(--element-color);
+    color: #fff;
 }
 
 .download-update:hover {
-    background-color: var(--color);
-    color: var(--background);
-    cursor: pointer;
+    filter: brightness(1.1);
+}
+
+.skip-update {
+    margin-top: 10px;
+    font: 500 14px/28px var(--font-body);
+    opacity: 0.7;
+}
+
+.skip-update:hover {
+    opacity: 1;
 }
 
 .message.opacity {

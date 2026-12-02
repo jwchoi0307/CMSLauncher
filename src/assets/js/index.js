@@ -78,37 +78,19 @@ class Splash {
         ipcRenderer.invoke('update-app').catch(err => proceed(err.message));
     }
 
-    getLatestReleaseForOS(os, preferredFormat, asset) {
-        return asset.filter(asset => {
-            const name = asset.name.toLowerCase();
-            const isOSMatch = name.includes(os);
-            const isFormatMatch = name.endsWith(preferredFormat);
-            return isOSMatch && isFormatMatch;
-        }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-    }
+    // 서명 없이는 Mac/Linux 에서 자동 설치가 안 되므로 새 설치 파일을 받게 합니다. 건너뛰어도 런처는 켜집니다.
+    dowloadUpdate() {
+        const [, owner, repo] = pkg.repository.url.match(/github\.com\/([^/]+)\/([^/.]+)/) || [];
+        const file = os.platform() == 'darwin' ? 'CMS-Launcher-mac-universal.dmg' : null;
+        const url = file ? `https://github.com/${owner}/${repo}/releases/latest/download/${file}` : `https://github.com/${owner}/${repo}/releases/latest`;
 
-    async dowloadUpdate() {
-        const repoURL = pkg.repository.url.replace("git+", "").replace(".git", "").replace("https://github.com/", "").split("/");
-        const githubAPI = await nodeFetch('https://api.github.com').then(res => res.json()).catch(err => err);
-
-        const githubAPIRepoURL = githubAPI.repository_url.replace("{owner}", repoURL[0]).replace("{repo}", repoURL[1]);
-        const githubAPIRepo = await nodeFetch(githubAPIRepoURL).then(res => res.json()).catch(err => err);
-
-        const releases_url = await nodeFetch(githubAPIRepo.releases_url.replace("{/id}", '')).then(res => res.json()).catch(err => err);
-        const latestRelease = releases_url[0].assets;
-        let latest;
-
-        if (os.platform() == 'darwin') latest = this.getLatestReleaseForOS('mac', '.dmg', latestRelease);
-        else if (os.platform() == 'linux') latest = this.getLatestReleaseForOS('linux', '.appimage', latestRelease);
-
-
-        this.setStatus(`업데이트가 있습니다<br><div class="download-update">다운로드</div>`);
+        this.setStatus(`새 버전이 있습니다<div class="download-update">다운로드</div><div class="skip-update">나중에</div>`);
         document.querySelector(".download-update").addEventListener("click", () => {
-            shell.openExternal(latest.browser_download_url);
-            return this.shutdown("다운로드 중...");
+            shell.openExternal(url);
+            this.shutdown("받은 파일로 설치해 주세요.");
         });
+        document.querySelector(".skip-update").addEventListener("click", () => this.maintenanceCheck());
     }
-
 
     async maintenanceCheck() {
         config.GetConfig().then(res => {

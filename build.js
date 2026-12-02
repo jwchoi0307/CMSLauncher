@@ -74,6 +74,12 @@ class Index {
         builder.build({
             publish: PUBLISH && !LOCAL ? 'always' : 'never',
             config: {
+                afterPack: async (context) => {
+                    if (context.electronPlatformName !== 'darwin' || context.arch !== builder.Arch.universal) return;
+                    const app = require('path').join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
+                    require('child_process').execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
+                    console.log('ad-hoc signed', app);
+                },
                 generateUpdatesFilesForAllChannels: false,
                 appId: 'cms.launcher',
                 productName: preductname,

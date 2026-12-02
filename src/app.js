@@ -17,7 +17,7 @@ const MainWindow = require("./assets/js/windows/mainWindow.js");
 let dev = process.env.NODE_ENV === 'dev';
 
 // 작업 표시줄 이름·아이콘 묶음 (build.js 의 appId 와 같아야 함)
-app.setAppUserModelId('cms.launcher');
+if (process.platform === 'win32') app.setAppUserModelId('cms.launcher');
 
 if (dev) {
     let appPath = path.resolve('./data/Launcher').replace(/\\/g, '/');

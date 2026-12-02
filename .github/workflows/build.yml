@@ -1,4 +1,4 @@
-# 태그(v1.0.1 등)를 올리면 Windows 설치 파일을 만들어 초안 릴리스로 올립니다.
+# 태그(v1.0.1 등)를 올리면 Windows·Mac 설치 파일을 만들어 초안 릴리스로 올립니다.
 # 초안을 확인하고 GitHub 에서 Publish release 를 눌러야 플레이어에게 업데이트가 나갑니다.
 name: Release
 on:
@@ -24,3 +24,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH: '1'
+
+  # 같은 초안에 올라가도록 Windows 다음에 실행
+  mac:
+    needs: windows
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: '1'
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: 서명 확인
+        run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/*.app
