@@ -58,14 +58,27 @@ jobs:
             dist/CMS-Launcher-mac-universal.zip.blockmap
             dist/latest-mac.yml
 
+  # Mac 서버가 부족해 mac 작업이 취소되는 일이 잦아서, Windows 가 성공하면 먼저 공개합니다.
+  # 그때 Mac 파일은 직전 공개 버전 것을 그대로 붙여 Mac 다운로드가 끊기지 않게 하고(Mac 사용자는 이전 버전 유지),
+  # 나중에 mac 작업을 다시 실행하면 이 단계도 다시 돌면서 새 Mac 파일로 바꿉니다.
   release:
     needs: [windows, mac]
+    if: ${{ always() && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: files
           merge-multiple: true
+      - name: Mac 파일 준비
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAC_RESULT: ${{ needs.mac.result }}
+        run: |
+          if [ "$MAC_RESULT" = "success" ]; then echo "새 Mac 빌드 사용"; exit 0; fi
+          prev=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          echo "Mac 빌드 없음 ($MAC_RESULT) → $prev 의 Mac 파일을 붙입니다"
+          gh release download "$prev" --repo "$GITHUB_REPOSITORY" -D files -p 'CMS-Launcher-mac-*' -p 'latest-mac.yml'
       - name: 파일 확인
         run: |
           ls -l files
@@ -73,15 +86,19 @@ jobs:
             test -s "files/$f" || { echo "없음: $f"; exit 1; }
           done
           grep -q "version: ${GITHUB_REF_NAME#v}" files/latest.yml
-          grep -q "version: ${GITHUB_REF_NAME#v}" files/latest-mac.yml
-      - name: 릴리스 만들기
+          grep "^version:" files/latest-mac.yml
+      - name: 릴리스 만들기 (이미 있으면 파일만 교체)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_NOW: ${{ contains(github.event.head_commit.message, '[publish]') }}
         run: |
-          mode="--draft"
-          if [ "$PUBLISH_NOW" = "true" ]; then mode="--latest"; fi
-          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "${GITHUB_REF_NAME#v}" --notes "CMS Launcher ${GITHUB_REF_NAME#v}" $mode
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            mode="--draft"
+            if [ "$PUBLISH_NOW" = "true" ]; then mode="--latest"; fi
+            gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "${GITHUB_REF_NAME#v}" --notes "CMS Launcher ${GITHUB_REF_NAME#v}" $mode
+          fi
           names=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
           echo "$names"
           for f in $(ls files); do echo "$names" | grep -qx "$f" || { echo "업로드 안 됨: $f"; exit 1; }; done
@@ -91,5 +108,4 @@ jobs:
           base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
           sleep 20
           curl -fsSL "$base/latest.yml" | grep -q "version: ${GITHUB_REF_NAME#v}"
-          curl -fsSL "$base/latest-mac.yml" | grep -q "version: ${GITHUB_REF_NAME#v}"
-          for f in CMS-Launcher-win-x64.exe CMS-Launcher-mac-universal.dmg; do curl -fsSLI "$base/$f" > /dev/null && echo "ok $f"; done
+          for f in CMS-Launcher-win-x64.exe CMS-Launcher-mac-universal.dmg latest-mac.yml; do curl -fsSLI "$base/$f" > /dev/null && echo "ok $f"; done
