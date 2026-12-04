@@ -27,6 +27,7 @@ export default class popup {
         if (this.popupOptions.style.display !== 'none') {
             this.popupButton.addEventListener('click', () => {
                 if (info.exit) return ipcRenderer.send('main-window-close');
+                if (info.reload) return ipcRenderer.send('main-window-reload');
                 this.closePopup();
             })
         }

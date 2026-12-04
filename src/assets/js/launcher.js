@@ -16,6 +16,10 @@ const { ipcRenderer } = require('electron');
 const fs = require('fs');
 const os = require('os');
 
+// 느린 인터넷에서 Microsoft 서버가 응답하지 않으면 계정 확인이 끝나지 않으므로 시간 제한을 둡니다.
+const REFRESH_TIMEOUT_MS = 20000;
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise(resolve => setTimeout(() => resolve({ timeout: true }), ms))]);
+
 class Launcher {
     async init() {
         this.initLog();
@@ -151,7 +155,25 @@ class Launcher {
                         background: false
                     });
 
-                    let refresh_accounts = await new Microsoft(this.config.client_id).refresh(account);
+                    let refresh_accounts = await withTimeout(new Microsoft(this.config.client_id).refresh(account), REFRESH_TIMEOUT_MS)
+                        .catch(err => ({ error: err?.message || 'error', errorType: 'network' }));
+
+                    // 로그인이 실제로 거부된 경우(oauth2)만 계정을 지웁니다. 그 밖의 오류는 연결 문제로 보고 저장된 로그인을 지키며 진행합니다.
+                    if (refresh_accounts.timeout || (refresh_accounts.error && refresh_accounts.errorType !== 'oauth2')) {
+                        console.warn(`[Account] ${account.name}: ${refresh_accounts.timeout ? 'timeout' : refresh_accounts.error}`);
+                        if (account.meta?.access_token_expires_in > Date.now() + 60000) {
+                            refresh_accounts = account; // 아직 유효한 로그인으로 계속 진행
+                        } else {
+                            popupRefresh.openPopup({
+                                title: '로그인 서버에 연결할 수 없습니다',
+                                content: 'Microsoft 로그인 서버가 응답하지 않습니다.<br>인터넷 연결(와이파이, VPN, 백신의 웹 보호)을 확인한 뒤 확인을 누르면 다시 시도합니다.',
+                                color: 'var(--color)',
+                                options: true,
+                                reload: true
+                            });
+                            return;
+                        }
+                    }
 
                     if (refresh_accounts.error) {
                         await this.db.deleteData('accounts', account_ID)
@@ -239,20 +261,17 @@ class Launcher {
             configClient = await this.db.readData('configClient')
             account_selected = configClient ? configClient.account_selected : null
 
-            if (!account_selected) {
-                let uuid = accounts[0].ID
-                if (uuid) {
-                    configClient.account_selected = uuid
-                    await this.db.updateData('configClient', configClient)
-                    accountSelect(uuid)
-                }
-            }
-
             if (!accounts.length) {
-                config.account_selected = null
-                await this.db.updateData('configClient', config);
+                configClient.account_selected = null
+                await this.db.updateData('configClient', configClient);
                 popupRefresh.closePopup()
                 return changePanel("login");
+            }
+
+            if (!account_selected) {
+                configClient.account_selected = accounts[0].ID
+                await this.db.updateData('configClient', configClient)
+                accountSelect(accounts[0])
             }
 
             popupRefresh.closePopup()

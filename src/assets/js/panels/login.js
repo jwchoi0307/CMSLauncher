@@ -45,19 +45,37 @@ class Login {
                 if (account_connect == 'cancel' || !account_connect) {
                     popupLogin.closePopup();
                     return;
+                } else if (account_connect.error) {
+                    console.error(account_connect);
+                    popupLogin.openPopup({ title: '로그인할 수 없습니다', content: this.microsoftError(account_connect), color: 'var(--color)', options: true });
+                    return;
                 } else {
                     await this.saveData(account_connect)
                     popupLogin.closePopup();
                 }
 
             }).catch(err => {
+                console.error(err);
                 popupLogin.openPopup({
-                    title: '오류',
-                    content: err,
+                    title: '로그인할 수 없습니다',
+                    content: '로그인 중 오류가 발생했습니다. 다시 시도해 주세요.',
+                    color: 'var(--color)',
                     options: true
                 });
             });
         })
+    }
+
+    // minecraft-java-core 가 돌려주는 오류를 한국어 안내로
+    microsoftError(res) {
+        const code = String(res.XErr || res.error || '');
+        if (code === 'NO_MINECRAFT_ACCOUNT' || code === 'NO_MINECRAFT_ENTITLEMENTS' || code === 'NOT_FOUND')
+            return '이 Microsoft 계정에는 마인크래프트 Java 에디션이 없습니다.<br>게임을 구매한 계정으로 로그인하거나, 게임패스라면 공식 런처에서 한 번 실행해 주세요.';
+        if (code === '2148916233') return '이 계정에는 Xbox 프로필이 없습니다.<br>minecraft.net 에 한 번 로그인해 프로필을 만든 뒤 다시 시도해 주세요.';
+        if (code === '2148916238') return '만 18세 미만 계정은 Microsoft 가족 그룹에 추가되어 있어야 합니다.';
+        if (code === '2148916235') return '이 지역에서는 Xbox Live 를 사용할 수 없습니다.';
+        if (res.errorType === 'network') return '로그인 서버에 연결할 수 없습니다.<br>인터넷 연결을 확인해 주세요.';
+        return `로그인 중 오류가 발생했습니다. (${(res.errorType || '').replace(/[<>&]/g, '')} ${code.replace(/[<>&]/g, '')})`;
     }
 
     async getCrack() {
