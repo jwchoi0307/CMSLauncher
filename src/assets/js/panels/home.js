@@ -294,7 +294,8 @@ class Home {
         const seasonSync = require(`${__dirname}/assets/js/utils/seasonSync.js`)
         let sync = { ignored: [], commit: () => { } }
         try {
-            const remoteFiles = await fetch(options.url).then(r => r.json())
+            const firstOnly = new Set(options.ignored || [])
+            const remoteFiles = (await fetch(options.url).then(r => r.json())).filter(f => !firstOnly.has(f.path))
             sync = seasonSync.prepare(require('path').join(gamePath, 'instances', options.name), remoteFiles)
         } catch (e) { console.warn('season sync skipped', e) }
 
