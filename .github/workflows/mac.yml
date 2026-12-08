@@ -1,0 +1,64 @@
+# Mac 파일만 다시 만들어 지금 공개된 최신 릴리스에 채워 넣습니다.
+# Apple Silicon Mac 서버(macos-latest)는 자리가 자주 없어서, 자리가 잘 나는 Intel Mac 서버에서
+# Intel + Apple Silicon 공용(universal) 파일을 만듭니다.
+#
+# - 매일 새벽 4시(한국 시간)에 자동으로 확인: Mac 파일이 이미 최신이면 아무것도 하지 않음
+# - Actions 탭의 "Mac build" → Run workflow 로 바로 실행 가능
+name: Mac build
+on:
+  schedule:
+    - cron: '0 19 * * *'   # 19:00 UTC = 04:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      need: ${{ steps.v.outputs.need }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          mac=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/latest-mac.yml" | sed -n 's/^version: //p' || true)
+          echo "최신 릴리스 $tag, Mac 파일 버전 ${mac:-없음}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "v$mac" = "$tag" ]; then echo "need=false" >> "$GITHUB_OUTPUT"; else echo "need=true" >> "$GITHUB_OUTPUT"; fi
+
+  mac:
+    needs: check
+    if: needs.check.outputs.need == 'true'
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: 서명 확인
+        run: codesign --verify --deep --strict --verbose=2 dist/mac-universal/*.app
+      - name: 최신 릴리스에 Mac 파일 교체
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          grep -q "version: ${TAG#v}" dist/latest-mac.yml
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            dist/CMS-Launcher-mac-universal.dmg dist/CMS-Launcher-mac-universal.dmg.blockmap \
+            dist/CMS-Launcher-mac-universal.zip dist/CMS-Launcher-mac-universal.zip.blockmap dist/latest-mac.yml
+      - name: 공개 주소 확인
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          sleep 20
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/latest-mac.yml" | grep "version: ${TAG#v}"
